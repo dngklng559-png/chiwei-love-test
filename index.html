@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>赤尾·恋爱套路指数测试 | 你的薄爱主义有几度</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef5f0 0%, #ffe8e0 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffffdd;
+            backdrop-filter: blur(2px);
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(230, 100, 80, 0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .brand-header {
+            background: #b32d2a;
+            background: linear-gradient(135deg, #c13b38 0%, #9e1e1b 100%);
+            padding: 20px 24px 16px;
+            text-align: center;
+            color: white;
+        }
+
+        .brand-logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .brand-logo span {
+            background: #ffd966;
+            color: #9e1e1b;
+            font-size: 14px;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+
+        .brand-tagline {
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        .qr-float {
+            position: relative;
+            display: flex;
+            justify-content: flex-end;
+            margin: 12px 20px 0 20px;
+            z-index: 10;
+        }
+        .qr-trigger {
+            background: rgba(179, 45, 42, 0.1);
+            backdrop-filter: blur(8px);
+            padding: 8px 12px;
+            border-radius: 60px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #b32d2a;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            border: 0.5px solid rgba(179, 45, 42, 0.3);
+            transition: 0.2s;
+        }
+        .qr-trigger:active { background: rgba(179,45,42,0.2); }
+
+        .qr-code-modal {
+            position: absolute;
+            top: 45px;
+            right: 0;
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 220px;
+            text-align: center;
+            border: 1px solid #ffcfc2;
+            z-index: 20;
+            display: none;
+        }
+        .qr-code-modal.show {
+            display: block;
+            animation: fadeIn 0.2s;
+        }
+        .qr-code-modal p {
+            font-size: 10px;
+            color: #b32d2a;
+            margin-top: 8px;
+        }
+
+        .qr-url-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ffcfc2;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-top: 10px;
+            color: #5a2a20;
+            background: #fffaf8;
+            outline: none;
+        }
+        .qr-url-input:focus {
+            border-color: #b32d2a;
+        }
+        .qr-refresh-btn {
+            margin-top: 6px;
+            background: #b32d2a;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .qr-warning {
+            color: #e07b39;
+            font-size: 10px;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .quiz-panel, .result-panel {
+            padding: 28px 24px 32px;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 28px;
+        }
+        .question-counter {
+            background: #f0e1da;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #b32d2a;
+        }
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.35;
+            margin-bottom: 32px;
+            color: #2c1810;
+            letter-spacing: -0.3px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 40px;
+        }
+        .option-item {
+            background: #ffffff;
+            border: 1px solid #ffe0d4;
+            border-radius: 80px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #3a2a24;
+            transition: all 0.2s;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-prefix {
+            width: 28px;
+            height: 28px;
+            background: #f7e9e4;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #b95346;
+        }
+        .option-item.selected {
+            background: #fff0ea;
+            border-color: #b32d2a;
+            box-shadow: 0 4px 12px rgba(179,45,42,0.15);
+        }
+        .option-item.selected .option-prefix {
+            background: #b32d2a;
+            color: white;
+        }
+        .option-item:active {
+            transform: scale(0.98);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .btn {
+            flex: 1;
+            text-align: center;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            background: none;
+        }
+        .btn-prev {
+            background: #f0e1da;
+            color: #7a4c3e;
+        }
+        .btn-next {
+            background: #b32d2a;
+            color: white;
+            box-shadow: 0 8px 18px rgba(179,45,42,0.25);
+        }
+        .btn-next:active, .btn-prev:active { transform: scale(0.96);}
+        .btn-next.disabled, .btn-prev.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .result-panel {
+            text-align: center;
+        }
+        .result-badge {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 20px;
+            background: radial-gradient(circle, #ffdad2, #ffc2b3);
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        .result-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #b32d2a;
+        }
+        .result-desc {
+            background: #fff5f0;
+            padding: 20px;
+            border-radius: 32px;
+            margin: 20px 0;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #3f2c24;
+            text-align: left;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0 16px;
+        }
+        .btn-share, .btn-coupon, .btn-restart {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            border: none;
+        }
+        .btn-share {
+            background: #2d2f36;
+            color: white;
+        }
+        .btn-coupon {
+            background: linear-gradient(95deg, #e6b422, #ffcd7e);
+            color: #6b2e1a;
+            font-weight: 800;
+        }
+        .btn-restart {
+            background: #e9dbd4;
+            color: #b32d2a;
+        }
+        .coupon-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c2c2cee;
+            color: #ffefd6;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 14px;
+            z-index: 200;
+            backdrop-filter: blur(8px);
+            pointer-events: none;
+            animation: fadeUp 1s ease forwards;
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; bottom: 0; }
+            20% { opacity: 1; bottom: 30px; }
+            80% { opacity: 1; bottom: 30px; }
+            100% { opacity: 0; bottom: 50px; visibility: hidden; }
+        }
+        footer {
+            font-size: 10px;
+            text-align: center;
+            padding: 14px 20px;
+            background: #f9ede7;
+            color: #ab8a7a;
+            border-top: 1px solid #ffdfd0;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="brand-header">
+        <div class="brand-logo">
+            🧡 赤尾 <span>薄 · 主义</span>
+        </div>
+        <div class="brand-tagline">薄如天性，爱若赤诚</div>
+    </div>
+
+    <div class="qr-float">
+        <div class="qr-trigger" id="qrTriggerBtn">
+            📷 扫码测恋爱段位
+        </div>
+        <div id="qrCodeModal" class="qr-code-modal">
+            <div id="qrcodeContainer"></div>
+            <p>好友扫码直测你的套路指数</p>
+            <input class="qr-url-input" id="qrUrlInput" type="text" placeholder="粘贴线上地址后点刷新" />
+            <button class="qr-refresh-btn" id="qrRefreshBtn">🔄 刷新二维码</button>
+            <div class="qr-warning" id="qrWarning"></div>
+        </div>
+    </div>
+
+    <div id="quizPanel" class="quiz-panel">
+        <div class="progress-area">
+            <span class="question-counter" id="questionCounter">第1/5题</span>
+            <span style="font-size:12px; color:#b95346;">❤️ 赤尾真心测</span>
+        </div>
+        <div class="question-text" id="questionText">加载中...</div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="nav-buttons">
+            <button class="btn btn-prev" id="prevBtn">◀ 上一题</button>
+            <button class="btn btn-next" id="nextBtn">下一题 ▶</button>
+        </div>
+    </div>
+
+    <div id="resultPanel" class="result-panel hidden">
+        <div class="result-badge" id="resultEmoji">🎭</div>
+        <div class="result-title" id="resultTitle">套路高手</div>
+        <div class="result-desc" id="resultDesc"></div>
+        <div class="action-buttons">
+            <button class="btn-share" id="shareBtn">📤 分享好友</button>
+            <button class="btn-coupon" id="couponBtn">🎁 领赤尾优惠券</button>
+        </div>
+        <button class="btn-restart" id="restartBtn">🔄 重新测试</button>
+        <div style="margin-top: 20px; font-size: 12px; color:#bd8f7c;">测一测你的恋爱真心值，分享给TA一起玩~</div>
+    </div>
+    <footer>
+        * 结果仅供娱乐，赤尾提倡真诚且薄 · 爱的亲密关系
+    </footer>
+</div>
+
+<script>
+    // ======================== 题库数据 ========================
+    const QUESTIONS = [
+        {
+            text: "第一次约会，对方临时取消并说“有事来不了”，你会怎么回复？",
+            options: [
+                { text: "没关系，你忙你的，我们再约~ 😊", score: 0 },
+                { text: "啊～好可惜，那下次可要补偿我哦（带撒娇）", score: 1 },
+                { text: `冷淡回复"哦，好的"，然后不再主动联系`, score: 2 }
+            ]
+        },
+        {
+            text: "暧昧期发消息对方很久没回，你通常会？",
+            options: [
+                { text: "安心做自己的事，等对方回复", score: 0 },
+                { text: "过一小时发个有趣的表情包试探一下", score: 1 },
+                { text: "故意也不回，甚至发朋友圈展示生活", score: 2 }
+            ]
+        },
+        {
+            text: `哪种情话最让你心动 / 你更常使用？`,
+            options: [
+                { text: `"我想你了，今天一直惦记你" 直球告白`, score: 0 },
+                { text: `"你最近是不是有点怪？怪可爱的" 土味情话`, score: 1 },
+                { text: `"如果爱情有兵法，那你就是我的上上策" 套路金句`, score: 2 }
+            ]
+        },
+        {
+            text: "吵架后，你更倾向哪种做法？",
+            options: [
+                { text: "主动沟通解决问题，认真道歉或倾听", score: 0 },
+                { text: "先买个小礼物或者外卖哄一下，缓和气氛", score: 1 },
+                { text: "冷战，等对方先低头，拿捏姿态", score: 2 }
+            ]
+        },
+        {
+            text: `对于亲密关系中的"套路"，你的看法是？`,
+            options: [
+                { text: "真心最可贵，拒绝一切套路", score: 0 },
+                { text: "适当小技巧增添情趣，但底线是尊重", score: 1 },
+                { text: "爱情本来就是博弈，套路才能赢", score: 2 }
+            ]
+        }
+    ];
+
+    const RESULTS = {
+        sincere: {
+            title: "真诚小白",
+            badge: "🌱",
+            desc: `你像一杯温润的白开水，在恋爱中毫无保留交付真心。不懂套路，却最能打动人心。赤尾相信：真诚才是最高级的"薄爱"，保留纯真，是爱情最珍贵的底色。继续保持你的干净勇敢吧！`,
+            tag: "纯爱战士"
+        },
+        thinlove: {
+            title: "薄爱选手",
+            badge: "🍃",
+            desc: `你懂得适当运用小技巧增加情趣，但心底始终留着一份赤忱。像赤尾"薄"的理念一样——薄而有度，进退自如。你不滥用套路，更看重真实连接，是让人舒适又心动的恋爱高手。`,
+            tag: "柔韧有术"
+        },
+        master: {
+            title: "套路高手",
+            badge: "🎭",
+            desc: "你深谙恋爱心理学，推拉之术手到擒来。但高手也怕真心错付，赤尾提醒：薄是肌肤之亲，爱是赤诚相待。偶尔丢掉剧本，交付真心，会收获更难忘的亲密关系。",
+            tag: "控场大师"
+        }
+    };
+
+    // 全局状态
+    let currentIndex = 0;
+    let userScores = [null, null, null, null, null];
+    let selectedIndexPerQ = [null, null, null, null, null];
+
+    // DOM 元素
+    const quizPanel = document.getElementById('quizPanel');
+    const resultPanel = document.getElementById('resultPanel');
+    const questionCounterSpan = document.getElementById('questionCounter');
+    const questionTextDiv = document.getElementById('questionText');
+    const optionsListDiv = document.getElementById('optionsList');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const couponBtn = document.getElementById('couponBtn');
+
+    function updateCounter() {
+        questionCounterSpan.innerText = `第${currentIndex+1}/${QUESTIONS.length}题`;
+    }
+
+    function renderCurrentQuestion() {
+        const q = QUESTIONS[currentIndex];
+        questionTextDiv.innerText = q.text;
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const isSelected = (selectedIndexPerQ[currentIndex] === idx);
+            const selectedClass = isSelected ? 'selected' : '';
+            const prefix = String.fromCharCode(65+idx);
+            optionsHtml += `
+                <div class="option-item ${selectedClass}" data-opt-index="${idx}">
+                    <div class="option-prefix">${prefix}</div>
+                    <div>${opt.text}</div>
+                </div>
+            `;
+        });
+        optionsListDiv.innerHTML = optionsHtml;
+
+        document.querySelectorAll('.option-item').forEach(optDiv => {
+            optDiv.addEventListener('click', (e) => {
+                const idx = parseInt(optDiv.dataset.optIndex);
+                selectOption(idx);
+            });
+        });
+        updateCounter();
+
+        if (currentIndex === QUESTIONS.length - 1) {
+            nextBtn.innerText = '✨ 查看结果 ✨';
+        } else {
+            nextBtn.innerText = '下一题 ▶';
+        }
+    }
+
+    function selectOption(optIndex) {
+        const currentQ = QUESTIONS[currentIndex];
+        const scoreValue = currentQ.options[optIndex].score;
+        selectedIndexPerQ[currentIndex] = optIndex;
+        userScores[currentIndex] = scoreValue;
+        renderCurrentQuestion();
+    }
+
+    function isCurrentAnswered() {
+        return selectedIndexPerQ[currentIndex] !== null;
+    }
+
+    function handleNext() {
+        if (!isCurrentAnswered()) {
+            showToast('请先选择一个选项哦～', 1500);
+            return;
+        }
+        if (currentIndex === QUESTIONS.length - 1) {
+            if (allQuestionsAnswered()) {
+                showResult();
+            } else {
+                showToast('系统错误，请重试', 1000);
+            }
+        } else {
+            currentIndex++;
+            renderCurrentQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function handlePrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showToast('已经是第一题啦', 1000);
+        }
+    }
+
+    function allQuestionsAnswered() {
+        return userScores.every(score => score !== null);
+    }
+
+    function calculateResultType() {
+        let total = 0;
+        for (let s of userScores) {
+            total += s;
+        }
+        if (total <= 3) return 'sincere';
+        if (total >= 4 && total <= 6) return 'thinlove';
+        return 'master';
+    }
+
+    function showResult() {
+        if (!allQuestionsAnswered()) {
+            showToast('请先答完所有题目~', 1200);
+            return;
+        }
+        const type = calculateResultType();
+        let resultData;
+        if (type === 'sincere') resultData = RESULTS.sincere;
+        else if (type === 'thinlove') resultData = RESULTS.thinlove;
+        else resultData = RESULTS.master;
+
+        document.getElementById('resultEmoji').innerText = resultData.badge;
+        document.getElementById('resultTitle').innerText = resultData.title;
+        document.getElementById('resultDesc').innerHTML = `<strong>✨ ${resultData.title}特质✨</strong><br/>${resultData.desc}<br/><span style="display:inline-block; margin-top:10px; background:#ffded2; padding:4px 12px; border-radius:40px;">指数标签：${resultData.tag}</span>`;
+
+        quizPanel.classList.add('hidden');
+        resultPanel.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetTest() {
+        currentIndex = 0;
+        userScores = [null, null, null, null, null];
+        selectedIndexPerQ = [null, null, null, null, null];
+        quizPanel.classList.remove('hidden');
+        resultPanel.classList.add('hidden');
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg, duration = 2000) {
+        let existingToast = document.querySelector('.coupon-toast');
+        if (existingToast) existingToast.remove();
+        let toast = document.createElement('div');
+        toast.className = 'coupon-toast';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            if (toast) toast.remove();
+        }, duration);
+    }
+
+    function handleShare() {
+        const shareTitle = '赤尾·你的恋爱套路指数有多高？';
+        const shareDesc = '快来测测你是"套路高手"还是"真诚小白"，还能领赤尾优惠券！';
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+            navigator.share({
+                title: shareTitle,
+                text: shareDesc,
+                url: shareUrl,
+            }).catch(() => {
+                showToast('点击右上角"···"分享给朋友吧', 1500);
+            });
+        } else {
+            const fakeInput = document.createElement('textarea');
+            fakeInput.value = `${shareTitle}\n${shareDesc}\n${shareUrl}`;
+            document.body.appendChild(fakeInput);
+            fakeInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(fakeInput);
+            showToast('📋 测试链接已复制，快去分享给好友吧！', 2000);
+        }
+    }
+
+    function handleCoupon() {
+        const couponCode = 'CHIWEI·薄爱专享' + Math.floor(Math.random()*1000);
+        const textarea = document.createElement('textarea');
+        textarea.value = `🎫 赤尾优惠券码：${couponCode}\n满99元立减10元，有效期至2026年12月31日。`;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(`✅ 已领取赤尾优惠券！券码已复制: ${couponCode}`, 2500);
+    }
+
+    // ==================== 二维码逻辑 ====================
+    // 部署后会自动检测域名，无需手动修改
+    const DEPLOYED_URL = '';
+
+    let qrModal = document.getElementById('qrCodeModal');
+    const qrTrigger = document.getElementById('qrTriggerBtn');
+    const qrUrlInput = document.getElementById('qrUrlInput');
+    const qrRefreshBtn = document.getElementById('qrRefreshBtn');
+    const qrWarning = document.getElementById('qrWarning');
+    let qrInstance = null;
+
+    function getQRUrl() {
+        if (DEPLOYED_URL) return DEPLOYED_URL;
+        const href = window.location.href;
+        // 本地文件提示
+        if (href.startsWith('file://')) {
+            qrWarning.innerHTML = '请部署到线上后扫码，或填入本地服务器地址';
+            return 'https://请部署后扫码';
+        }
+        // 自动使用当前 HTTP/HTTPS 地址
+        return href;
+    }
+
+    function generateQR(url) {
+        const container = document.getElementById("qrcodeContainer");
+        container.innerHTML = '';
+        if (!url || url.includes('请部署')) {
+            container.innerHTML = '<div style="width:160px;height:160px;background:#fff5f0;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#b32d2a;font-size:12px;text-align:center;padding:10px;">部署到 GitHub Pages 后<br/>即可扫码</div>';
+            return;
+        }
+        qrInstance = new QRCode(container, {
+            text: url,
+            width: 160,
+            height: 160,
+            colorDark: "#b32d2a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+
+    function initQRCode() {
+        if (!qrInstance) {
+            const url = getQRUrl();
+            generateQR(url);
+            if (url.startsWith('http')) {
+                qrUrlInput.value = url;
+            }
+        }
+    }
+
+    qrTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        initQRCode();
+        qrModal.classList.toggle('show');
+    });
+
+    qrRefreshBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const newUrl = qrUrlInput.value.trim();
+        if (!newUrl) {
+            qrWarning.innerHTML = '请粘贴 URL 后刷新';
+            return;
+        }
+        qrWarning.innerHTML = '';
+        qrInstance = null;
+        generateQR(newUrl);
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!qrModal.contains(e.target) && e.target !== qrTrigger) {
+            qrModal.classList.remove('show');
+        }
+    });
+
+    // 绑定按钮事件
+    prevBtn.addEventListener('click', handlePrev);
+    nextBtn.addEventListener('click', handleNext);
+    if (restartBtn) restartBtn.addEventListener('click', resetTest);
+    if (shareBtn) shareBtn.addEventListener('click', handleShare);
+    if (couponBtn) couponBtn.addEventListener('click', handleCoupon);
+
+    // 页面初始化渲染
+    renderCurrentQuestion();
+    console.log('赤尾·恋爱套路指数测试已启动');
+</script>
+</body>
+</html>
